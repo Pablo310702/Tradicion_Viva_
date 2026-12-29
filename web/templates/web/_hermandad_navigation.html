@@ -428,13 +428,17 @@
 
         <div class="org-dropdown">
 
+            {% if h.mision_activa and h.mision or h.vision_activa and h.vision %}
             <a href="{% url 'web:seccion_generica' h.slug 'mision-vision' %}">
                 Misión y Visión
             </a>
+            {% endif %}
 
+            {% if h.nuestras_imagenes_activa and h.tiene_imagenes_titulares_activas %}
             <a href="{% url 'web:seccion_generica' h.slug 'nuestras-imagenes' %}">
                 Nuestras Imágenes
             </a>
+            {% endif %}
 
             <a href="{% url 'web:seccion_generica' h.slug 'templo' %}">
                 Templo
@@ -587,13 +591,17 @@
 
             <div class="org-drawer-submenu">
 
+                {% if h.mision_activa and h.mision or h.vision_activa and h.vision %}
                 <a href="{% url 'web:seccion_generica' h.slug 'mision-vision' %}">
                     Misión y Visión
                 </a>
+                {% endif %}
 
+                {% if h.nuestras_imagenes_activa and h.tiene_imagenes_titulares_activas %}
                 <a href="{% url 'web:seccion_generica' h.slug 'nuestras-imagenes' %}">
                     Nuestras Imágenes
                 </a>
+                {% endif %}
 
                 <a href="{% url 'web:seccion_generica' h.slug 'templo' %}">
                     Templo

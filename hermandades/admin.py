@@ -214,6 +214,9 @@ class HermandadAdmin(admin.ModelAdmin):
         "templo",
         "ciudad",
         "activa",
+        "mision_activa",
+        "vision_activa",
+        "nuestras_imagenes_activa",
         "gps_activo",
         "traccar_device_id",
         "editor_turnos_link",
@@ -227,6 +230,9 @@ class HermandadAdmin(admin.ModelAdmin):
     list_filter = (
         "tipo_organizacion",
         "activa",
+        "mision_activa",
+        "vision_activa",
+        "nuestras_imagenes_activa",
         "gps_activo",
         "ciudad",
     )
@@ -272,8 +278,9 @@ class HermandadAdmin(admin.ModelAdmin):
             "Contenido institucional",
             {
                 "fields": (
-                    "mision",
-                    "vision",
+                    ("mision_activa", "mision"),
+                    ("vision_activa", "vision"),
+                    "nuestras_imagenes_activa",
                     "informacion_templo",
                     "imagen_templo",
                 )

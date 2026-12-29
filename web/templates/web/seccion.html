@@ -1619,6 +1619,7 @@ style="background: var(--theme-accent, #d4af37);"
 
       <div class="institution-block">
 
+        {% if h.mision_activa and h.mision %}
         <section class="institution-panel">
 
           <h3>Misión</h3>
@@ -1632,8 +1633,10 @@ style="background: var(--theme-accent, #d4af37);"
           {% endif %}
 
         </section>
+        {% endif %}
 
 
+        {% if h.vision_activa and h.vision %}
         <section class="institution-panel">
 
           <h3>Visión</h3>
@@ -1647,6 +1650,7 @@ style="background: var(--theme-accent, #d4af37);"
           {% endif %}
 
         </section>
+        {% endif %}
 
       </div>
 

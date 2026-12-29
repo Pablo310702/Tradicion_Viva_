@@ -1,5 +1,6 @@
 import json
 import os
+import re
 from datetime import date, timedelta
 from unittest.mock import patch
 
@@ -406,6 +407,8 @@ class PublicViewsTests(BaseProjectTestCase):
         self.assertNotContains(response, self.hermandad.nombre)
 
     def test_nombre_corto_is_in_section_context(self):
+        self.hermandad.mision = "Misión de prueba"
+        self.hermandad.save(update_fields=["mision"])
         response = self.client.get(
             reverse(
                 "web:seccion_generica",
@@ -414,6 +417,36 @@ class PublicViewsTests(BaseProjectTestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["nombre_corto"], self.hermandad.nombre)
+
+    def test_mision_vision_can_be_hidden_independently(self):
+        self.hermandad.mision = "Misión que aún no debe publicarse"
+        self.hermandad.vision = "Visión publicada"
+        self.hermandad.mision_activa = False
+        self.hermandad.save(update_fields=["mision", "vision", "mision_activa"])
+
+        response = self.client.get(
+            reverse(
+                "web:seccion_generica",
+                kwargs={"slug": self.hermandad.slug, "seccion": "mision-vision"},
+            )
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Misión que aún no debe publicarse")
+        self.assertContains(response, "Visión publicada")
+
+    def test_inactive_images_section_is_not_public(self):
+        self.hermandad.nuestras_imagenes_activa = False
+        self.hermandad.save(update_fields=["nuestras_imagenes_activa"])
+
+        response = self.client.get(
+            reverse(
+                "web:seccion_generica",
+                kwargs={"slug": self.hermandad.slug, "seccion": "nuestras-imagenes"},
+            )
+        )
+
+        self.assertEqual(response.status_code, 404)
 
     def test_agenda_renders_interactive_and_html_fallback_calendar(self):
         response = self.client.get(
@@ -1701,6 +1734,7 @@ class AccessAndOrganizationTypeTests(TestCase):
         self.assertNotContains(cofradia_registro, 'id="id_medida_hombro_cm"')
         self.assertNotContains(cofradia_registro, "Medición visual")
 
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
     def test_devoto_can_login_and_sees_welcome_panel(self):
         cuenta = CuentaDevoto(correo="devoto@example.com")
         cuenta.set_password("ClaveSegura123")
@@ -1721,6 +1755,12 @@ class AccessAndOrganizationTypeTests(TestCase):
         response = self.client.post(
             reverse("web:devoto_login"),
             {"correo": "devoto@example.com", "password": "ClaveSegura123"},
+        )
+        self.assertRedirects(response, reverse("web:devoto_verificar_correo"))
+        codigo = re.search(r"\b\d{6}\b", mail.outbox[0].body).group()
+        response = self.client.post(
+            reverse("web:devoto_verificar_correo"),
+            {"codigo": codigo},
         )
         self.assertRedirects(response, reverse("web:devoto_panel"))
         panel = self.client.get(reverse("web:devoto_panel"))

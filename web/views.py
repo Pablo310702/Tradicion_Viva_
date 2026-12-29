@@ -1178,6 +1178,14 @@ def hermandad_detalle(request, slug):
 
 def seccion_generica(request, slug, seccion):
     h = get_object_or_404(Hermandad, slug=slug, activa=True)
+    if seccion == "mision-vision" and not (
+        (h.mision_activa and h.mision.strip()) or (h.vision_activa and h.vision.strip())
+    ):
+        raise Http404("La misión y visión aún no están publicadas.")
+    if seccion == "nuestras-imagenes" and (
+        not h.nuestras_imagenes_activa or not h.tiene_imagenes_titulares_activas
+    ):
+        raise Http404("Las imágenes institucionales aún no están publicadas.")
     titulo_seccion = SECCION_TITULOS.get(seccion, seccion.replace("-", " ").title())
     if seccion == "marchas":
         titulo_seccion = h.etiqueta_musica

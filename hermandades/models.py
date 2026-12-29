@@ -109,7 +109,22 @@ class Hermandad(OrganizationMediaQuotaMixin, models.Model):
     )
 
     mision = models.TextField(blank=True)
+    mision_activa = models.BooleanField(
+        default=True,
+        verbose_name="mostrar misión",
+        help_text="Desmárcala mientras la misión esté vacía o pendiente de revisión.",
+    )
     vision = models.TextField(blank=True)
+    vision_activa = models.BooleanField(
+        default=True,
+        verbose_name="mostrar visión",
+        help_text="Desmárcala mientras la visión esté vacía o pendiente de revisión.",
+    )
+    nuestras_imagenes_activa = models.BooleanField(
+        default=True,
+        verbose_name="mostrar Nuestras Imágenes",
+        help_text="Activa el apartado cuando ya tenga contenido listo para publicar.",
+    )
     informacion_templo = models.TextField(blank=True)
     imagen_templo = models.ImageField(upload_to='templos/', blank=True, null=True, verbose_name='Imagen del templo')
     color_primario = models.CharField(max_length=20, default="#111111")
@@ -253,6 +268,10 @@ class Hermandad(OrganizationMediaQuotaMixin, models.Model):
 
     def __str__(self):
         return self.nombre
+
+    @property
+    def tiene_imagenes_titulares_activas(self):
+        return self.imagenes.filter(categoria="titular", activo=True).exists()
 
     def get_absolute_url(self):
         return reverse("web:hermandad_detalle", kwargs={"slug": self.slug})
